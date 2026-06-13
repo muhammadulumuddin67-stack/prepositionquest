@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preposition Quest - Adventure Game</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for playful and clean typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', 'Inter', sans-serif;
+            background-color: #0b0f19;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow-x: hidden;
+        }
+        /* Custom transitions and animations */
+        .explosion-ring {
+            animation: explode-burst 0.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+        }
+        @keyframes explode-burst {
+            0% { transform: scale(0.3); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.9; }
+            100% { transform: scale(1.7); opacity: 0; }
+        }
+        /* Glassmorphic elements */
+        .glass-light {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        /* Printable stylesheet overrides */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #cert-preview-card, #cert-preview-card * {
+                visibility: visible;
+            }
+            #cert-preview-card {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex flex-col items-center justify-between p-2 md:p-4 bg-slate-950">
+
+    <div class="w-full max-w-5xl bg-slate-900 rounded-3xl shadow-2xl border-4 border-slate-800 overflow-hidden flex flex-col justify-between my-auto">
+        
+        <!-- HEADER / TOP NAV BAR -->
+        <div class="bg-slate-800 px-4 py-3 flex flex-wrap items-center justify-between border-b-4 border-slate-700 gap-2">
+            <div class="flex items-center space-x-3">
+                <span class="text-3xl">🧭</span>
+                <div>
+                    <h1 class="text-lg md:text-xl font-bold text-yellow-400 tracking-wide font-sans">Preposition Quest</h1>
+                    <p class="text-xs text-slate-400 font-sans">Kuasai Kata Depan Bahasa Inggris dengan Seru!</p>
+                </div>
+            </div>
+            
+            <!-- Dynamic HUD indicators -->
+            <div class="flex items-center space-x-3 md:space-x-6">
+                <!-- Current Level Badge -->
+                <div class="bg-indigo-950 border border-indigo-500/30 px-3 py-1.5 rounded-full flex items-center space-x-2">
+                    <span class="text-xs font-semibold text-indigo-300 uppercase font-sans">Level:</span>
+                    <span id="level-indicator" class="text-sm font-bold text-indigo-400 font-sans">1 / 3</span>
+                </div>
+                
+                <!-- Score Counter -->
+                <div class="bg-emerald-950 border border-emerald-500/30 px-3 py-1.5 rounded-full flex items-center space-x-2">
+                    <span class="text-xs font-semibold text-emerald-300 uppercase font-sans">Skor:</span>
+                    <span id="score-display" class="text-sm font-bold text-emerald-400 font-sans">0</span>
+                </div>
+
+                <!-- Timer Counter (Tampil hanya di level tertentu) -->
+                <div id="timer-box" class="hidden bg-rose-950 border border-rose-500/30 px-3 py-1.5 rounded-full flex items-center space-x-2">
+                    <span class="text-xs font-semibold text-rose-300 uppercase font-sans">Waktu:</span>
+                    <span id="timer-display" class="text-sm font-bold text-rose-400 font-sans">300s</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- MAIN GAMEPLAY BOARD -->
+        <div class="relative w-full bg-slate-950 flex flex-col justify-center items-center min-h-[440px] md:min-h-[500px]">
+            
+            <!-- WELCOME/START SCREEN -->
+            <div id="screen-welcome" class="p-6 md:p-10 text-center flex flex-col items-center space-y-5 w-full">
+                <div class="w-24 h-24 bg-slate-800 rounded-full flex items-center justify-center text-5xl shadow-inner border-4 border-indigo-500/30 animate-bounce">
+                    📦
+                </div>
+                <h2 class="text-2xl md:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-400 to-orange-500 font-sans">
+                    Selamat Datang di Preposition Quest!
+                </h2>
+                <p class="text-slate-300 text-sm md:text-base max-w-lg font-sans leading-relaxed">
+                    Mari pelajari dan kuasai kata depan bahasa Inggris (Prepositions of Place) melalui petualangan interaktif 3 level!
+                </p>
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl max-w-lg text-left text-xs text-slate-400 font-sans space-y-2">
+                    <p class="font-bold text-slate-200 text-sm">🏆 Jalur Petualangan Kamu:</p>
+                    <p>• <b>Level 1 (Papan Kuis Terang):</b> Jawab 10 kalimat rumpang dengan memilih satu dari 14 preposisi di layar terang transparan tanpa batasan waktu.</p>
+                    <p>• <b>Level 2 (Pilihan Meluncur):</b> Pilih jawaban tepat yang meluncur turun dari atas sebelum menyentuh lantai kamar.</p>
+                    <p>• <b>Level 3 (Laser Space Gun Shooter):</b> Tembak parade preposisi yang meluncur sejajar dari sisi kiri menggunakan pistol laser canggih!</p>
+                </div>
+                <button onclick="startGame()" class="px-8 py-3.5 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-lg rounded-2xl shadow-lg transition transform hover:-translate-y-1 active:translate-y-0 w-full max-w-xs font-sans">
+                    Mulai Belajar! 🚀
+                </button>
+            </div>
+
+            <!-- LEVEL 1 SCREEN (STATIC BRIGHT BOARD WITH ALL 14 OPTIONS) -->
+            <div id="screen-level1" class="hidden w-full flex flex-col items-center p-4 relative min-h-[460px]">
+                <!-- Bright Bedroom Background (Opacity tinggi / Terang) -->
+                <div class="absolute inset-0 z-0 bg-white">
+                    <img src="https://i.imgur.com/WdjFNGA.png" class="w-full h-full object-cover opacity-90 brightness-110 contrast-105 pointer-events-none" alt="Bedroom Bright">
+                </div>
+
+                <!-- Info Header Panel in White/Glass -->
+                <div class="w-full text-center max-w-3xl mb-3 z-10 glass-light px-4 py-2 rounded-xl shadow-sm text-slate-900">
+                    <span class="text-xs uppercase tracking-widest text-indigo-700 font-sans font-bold">Level 1: Papan Belajar Terang</span>
+                    <h3 class="text-lg md:text-xl font-bold mt-0.5">Lengkapi Kalimat Rumpang di Bawah</h3>
+                </div>
+
+                <!-- Clue Sentence (Fill in the blanks) with bright theme -->
+                <div class="w-full max-w-2xl glass-light border-2 border-white p-4 rounded-2xl text-center shadow-md mb-4 z-10 text-slate-900">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-[10px] uppercase font-bold text-slate-500 font-sans">Pertanyaan Ke:</span>
+                        <span id="l1-question-num" class="text-xs font-extrabold text-indigo-700 bg-indigo-100 px-2 py-0.5 rounded-md font-sans">1 / 10</span>
+                    </div>
+                    <p id="l1-sentence" class="text-base md:text-lg font-bold tracking-wide text-slate-900 font-sans">The teddy bear is ______ the bed.</p>
+                    <p id="l1-translation" class="text-xs text-slate-600 italic mt-1 font-sans">Arti: (Boneka beruang ada di atas kasur.)</p>
+                </div>
+
+                <!-- All 14 prepositions available on one screen, semi-transparent (transparan) style -->
+                <div id="l1-options-container" class="w-full max-w-3xl grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 mb-2 z-10">
+                    <!-- Javascript will load all 14 options here in transparent buttons -->
+                </div>
+            </div>
+
+            <!-- LEVEL 2 SCREEN (FALLING PREPOSITIONS ON ROOM BG) -->
+            <div id="screen-level2" class="hidden w-full flex flex-col items-center p-4 relative">
+                <!-- Bedroom BG shared with Level 1 but overlayed -->
+                <div class="absolute inset-0 z-0">
+                    <img src="https://i.imgur.com/WdjFNGA.png" class="w-full h-full object-cover opacity-35" alt="Room bg">
+                    <div class="absolute inset-0 bg-slate-950/40"></div>
+                </div>
+
+                <div class="w-full max-w-3xl flex justify-between items-center mb-3 z-10">
+                    <span class="text-xs uppercase tracking-wider text-slate-300 font-sans font-bold">Level 2: Falling Prepositions</span>
+                    <span class="bg-slate-800 border border-slate-700 px-3 py-1 rounded-full text-xs font-semibold text-yellow-400 font-sans">Pertanyaan: <span id="l2-question-num">1/10</span></span>
+                </div>
+
+                <!-- Clue Sentence (Fill in the blanks) -->
+                <div class="w-full max-w-3xl bg-slate-900/90 border border-slate-700 p-4 rounded-2xl text-center shadow-lg mb-4 z-10">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-indigo-400 mb-1 font-sans">Pilih preposisi meluncur yang tepat:</p>
+                    <p id="l2-sentence" class="text-base md:text-lg font-bold tracking-wide text-white">The book is _____ the desk.</p>
+                    <p id="l2-translation" class="text-xs text-slate-400 italic mt-1 font-sans">Arti: (Buku berada di bawah meja.)</p>
+                </div>
+
+                <!-- Falling Container Field -->
+                <div class="w-full max-w-3xl rounded-2xl relative overflow-hidden h-[300px] md:h-[350px] border-4 border-slate-800 z-10 bg-slate-950/20" id="l2-falling-field">
+                    <!-- Bottom Safety boundary border -->
+                    <div class="absolute bottom-0 inset-x-0 h-4 bg-gradient-to-t from-rose-950/80 to-transparent border-t border-rose-500/30"></div>
+                </div>
+            </div>
+
+            <!-- LEVEL 3 SCREEN (PARALLEL SHOOTER - EMERGING FROM LEFT) -->
+            <div id="screen-level3" class="hidden w-full flex flex-col items-center p-4 relative">
+                <!-- Bedroom BG shared with Level 1 & 2 but overlayed for shooting focus -->
+                <div class="absolute inset-0 z-0">
+                    <img src="https://i.imgur.com/WdjFNGA.png" class="w-full h-full object-cover opacity-40" alt="Room bg">
+                    <div class="absolute inset-0 bg-slate-950/50"></div>
+                </div>
+
+                <div class="w-full max-w-3xl flex justify-between items-center mb-2 z-10">
+                    <span class="text-xs uppercase tracking-wider text-slate-300 font-sans font-bold">Level 3: Laser Space Gun Shooter</span>
+                    <span class="bg-slate-800 border border-slate-700 px-3 py-1 rounded-full text-xs font-semibold text-cyan-400 font-sans">Pertanyaan: <span id="l3-question-num">1/10</span></span>
+                </div>
+
+                <!-- Clue Sentence -->
+                <div class="w-full max-w-3xl bg-slate-900/90 border border-slate-700 p-4 rounded-2xl text-center shadow-lg mb-3 z-10">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-cyan-400 mb-1 font-sans font-sans">Tembak Preposisi yang Tepat (Meluncur dari Kiri):</p>
+                    <p id="l3-sentence" class="text-base md:text-lg font-bold tracking-wide text-white">The puppy sits _____ the cozy armchair.</p>
+                    <p id="l3-translation" class="text-xs text-slate-400 italic mt-1 font-sans">Arti: (Anak anjing duduk di atas kursi yang nyaman.)</p>
+                </div>
+
+                <!-- Laser Shooting Field (Parallel Left-to-Right Side) -->
+                <div class="w-full max-w-3xl rounded-2xl relative overflow-hidden h-[340px] border-4 border-slate-800 z-10 bg-slate-950/30" id="l3-shooting-field">
+                    <!-- Guideline visual tracks (Horizontal Lanes) -->
+                    <div id="l3-horizontal-lanes" class="absolute inset-0 flex flex-col justify-between py-8 px-4 pointer-events-none opacity-20">
+                        <div class="h-[1px] bg-cyan-500 w-full"></div>
+                        <div class="h-[1px] bg-cyan-500 w-full"></div>
+                        <div class="h-[1px] bg-cyan-500 w-full"></div>
+                    </div>
+
+                    <!-- Beautifully Designed Laser Gun Turret on the RIGHT wall -->
+                    <div id="l3-gun-turret" class="absolute right-4 top-1/2 -translate-y-1/2 w-28 h-28 z-30 flex items-center justify-center pointer-events-none">
+                        <img id="l3-gun-img" src="https://i.imgur.com/CPqbckA.png" class="w-24 h-auto drop-shadow-[0_0_15px_rgba(34,211,238,0.85)] origin-center transition-transform duration-75" style="transform: scaleX(-1); transform-origin: 50% 50%;" alt="Sci-Fi Gun" onerror="this.src='https://placehold.co/120x80/0f172a/22d3ee?text=Laser+Gun';">
+                    </div>
+
+                    <!-- Overlay Layer for Explosion & Particle rendering -->
+                    <div id="l3-explosions-layer" class="absolute inset-0 pointer-events-none z-40"></div>
+                </div>
+                <p class="text-[10px] md:text-xs text-slate-400 mt-2 text-center font-sans z-10">💡 Ketuk/Klik langsung balon jawaban untuk membidik dan menembakkan laser penghancur!</p>
+            </div>
+
+            <!-- LEVEL COMPLETED TRANSITION SCREEN -->
+            <div id="screen-transition" class="hidden p-8 text-center flex flex-col items-center space-y-6 w-full max-w-md z-10">
+                <div class="text-6xl animate-bounce">⭐</div>
+                <h3 id="transition-title" class="text-2xl md:text-3xl font-extrabold text-yellow-400 font-sans">Kerja Bagus!</h3>
+                <p id="transition-desc" class="text-slate-300 text-sm font-sans">Anda berhasil menyelesaikan tantangan level.</p>
+                <button id="transition-btn" onclick="goToNextLevel()" class="px-6 py-3.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold rounded-xl shadow-lg transition transform hover:-translate-y-0.5 active:translate-y-0 w-full font-sans">
+                    Lanjut Ke Level Berikutnya
+                </button>
+            </div>
+
+            <!-- CERTIFICATE CLAIM SCREEN -->
+            <div id="screen-certificate" class="hidden p-4 md:p-8 w-full flex flex-col items-center z-10">
+                <div class="w-16 h-16 bg-amber-500/20 rounded-full flex items-center justify-center text-3xl mb-3 border border-amber-500/30">
+                    🏆
+                </div>
+                <h2 class="text-2xl md:text-3xl font-extrabold text-yellow-400 text-center font-sans">Selamat! Kamu Lulus Preposition Quest</h2>
+                <p class="text-slate-300 text-xs md:text-sm text-center max-w-md mt-1 font-sans">Tulis namamu untuk mengklaim sertifikat kelulusan resmimu!</p>
+                
+                <div class="w-full max-w-md mt-4 space-y-3">
+                    <input type="text" id="cert-name-input" placeholder="Masukkan nama lengkapmu..." class="w-full px-4 py-3 rounded-xl bg-slate-900 border-2 border-slate-700 text-white text-center text-base md:text-lg font-bold focus:outline-none focus:border-yellow-400 transition placeholder-slate-500 font-sans">
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="generateCertificate()" class="py-3 px-2 bg-gradient-to-r from-amber-500 to-yellow-600 hover:from-amber-400 hover:to-yellow-500 text-slate-950 font-extrabold text-xs md:text-base rounded-xl shadow-lg transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-1 font-sans">
+                            <span>Cetak PDF</span> <span>📄</span>
+                        </button>
+                        <button onclick="saveCertAsImage()" class="py-3 px-2 bg-gradient-to-r from-teal-500 to-emerald-600 hover:from-teal-400 hover:to-emerald-500 text-white font-extrabold text-xs md:text-base rounded-xl shadow-lg transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-1 font-sans">
+                            <span>Simpan Gambar (HP)</span> <span>📲</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Real-time Certificate Card Component -->
+                <div id="cert-preview-card" class="hidden mt-6 w-full max-w-2xl bg-white text-slate-900 p-6 md:p-8 rounded-xl shadow-2xl border-8 border-yellow-500 relative flex flex-col items-center justify-between min-h-[360px]">
+                    <div class="absolute inset-1 border-2 border-amber-600 pointer-events-none"></div>
+                    <div class="absolute inset-2.5 border border-dashed border-amber-400 pointer-events-none"></div>
+
+                    <!-- Cert Header -->
+                    <div class="text-center mt-2">
+                        <span class="text-xs uppercase tracking-widest font-bold text-amber-600 font-sans">Sertifikat Kelulusan</span>
+                        <h4 class="text-2xl md:text-3xl font-black text-slate-800 tracking-wide mt-1 font-sans">PREPOSITION QUEST ADVENTURE</h4>
+                    </div>
+
+                    <!-- Cert Body -->
+                    <div class="text-center my-4 space-y-3 flex-1 flex flex-col justify-center">
+                        <p class="text-[11px] text-slate-500 font-sans italic">Dengan ini menyatakan bahwa siswa berprestasi:</p>
+                        <h5 id="cert-holder-name" class="text-xl md:text-2xl font-bold text-indigo-700 border-b-2 border-indigo-200 pb-1 max-w-lg mx-auto uppercase font-sans">NAMA SISWA</h5>
+                        <p class="text-xs md:text-sm text-slate-600 max-w-md mx-auto font-sans leading-relaxed">
+                            Telah berhasil menyelesaikan seluruh tantangan interaktif preposisi bahasa Inggris (Level 1, 2, dan 3) dengan capaian skor luar biasa!
+                        </p>
+                    </div>
+
+                    <!-- Cert Footer -->
+                    <div class="w-full flex justify-between items-end mt-2 px-4">
+                        <div class="text-left">
+                            <p class="text-[8px] md:text-[9px] text-slate-400 uppercase font-sans">Tanggal Kelulusan</p>
+                            <p id="cert-date" class="text-xs font-bold text-slate-700 font-sans">13 Juni 2026</p>
+                        </div>
+                        <div class="text-center relative">
+                            <div class="w-12 h-12 bg-amber-500/15 border border-amber-500/40 rounded-full flex items-center justify-center text-lg absolute -top-6 -left-3 rotate-12">
+                                🎖️
+                            </div>
+                            <p class="text-[8px] md:text-[9px] text-slate-400 uppercase font-sans">Disetujui Oleh</p>
+                            <p class="text-xs font-bold text-slate-700 font-mono">Preposition Quest AI</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hidden canvas for image generation on HP/Tablet -->
+                <canvas id="cert-canvas" width="800" height="550" class="hidden"></canvas>
+            </div>
+        </div>
+
+        <!-- FOOTER BAR -->
+        <div id="game-instructions-footer" class="bg-slate-900 border-t-2 border-slate-800 px-4 py-3 text-center text-xs text-slate-400 font-sans">
+            Mendukung Smartphone, Tablet, PC, Laptop, dan Interactive Flat Panel (IFP) sekolah.
+        </div>
+    </div>
+
+    <!-- AUDIO MANAGEMENT -->
+    <script>
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playSound(type) {
+            try {
+                initAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'success') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                    osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.15); // C6
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                } else if (type === 'wrong') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(180, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(90, audioCtx.currentTime + 0.25);
+                    gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.25);
+                } else if (type === 'shoot') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(950, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.12);
+                    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.12);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.12);
+                } else if (type === 'explode') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(130, audioCtx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(10, audioCtx.currentTime + 0.4);
+                    gain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.4);
+                } else if (type === 'complete') {
+                    const tempo = 0.12;
+                    const melody = [523.25, 659.25, 783.99, 1046.50];
+                    melody.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.type = 'triangle';
+                        o.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * tempo);
+                        g.gain.setValueAtTime(0.1, audioCtx.currentTime + idx * tempo);
+                        g.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + idx * tempo + 0.2);
+                        o.start(audioCtx.currentTime + idx * tempo);
+                        o.stop(audioCtx.currentTime + idx * tempo + 0.2);
+                    });
+                }
+            } catch (err) {
+                console.warn('Audio synthesis initialized silently:', err);
+            }
+        }
+    </script>
+
+    <!-- GAME DATA DEFINITIONS -->
+    <script>
+        let gameState = {
+            currentLevel: 0, 
+            score: 0,
+            timeLeft: 300,
+            timerInterval: null,
+            level1QuestionIndex: 0,
+            level2QuestionIndex: 0,
+            level3QuestionIndex: 0,
+        };
+
+        // All 14 target prepositions requested:
+        const all14Prepositions = [
+            "on", "in", "under", "behind", "next to", "across from", 
+            "near", "among", "between", "in front of", "over", "above", "below", "at"
+        ];
+
+        const level1Questions = [
+            { sentence: "The teddy bear is ______ the bed.", translation: "(Boneka beruang ada di ATAS kasur.)", answer: "on" },
+            { sentence: "The blue backpack is ______ the wooden desk.", translation: "(Tas ransel biru berada di BAWAH meja kayu.)", answer: "under" },
+            { sentence: "The round wall clock hangs ______ the bookshelf.", translation: "(Jam dinding bulat tergantung di ATAS rak buku.)", answer: "above" },
+            { sentence: "A pair of red socks is tucked ______ the drawer.", translation: "(Sepasang kaus kaki merah terselip di DALAM laci.)", answer: "in" },
+            { sentence: "The nightstand lamp stands ______ the bed.", translation: "(Lampu nakas berdiri di SEBELAH tempat tidur.)", answer: "next to" },
+            { sentence: "The red apple is sitting ______ two heavy books.", translation: "(Apel merah berada di ANTARA dua buku tebal.)", answer: "between" },
+            { sentence: "The toy car is parked ______ the cardboard box.", translation: "(Mobil mainan diparkir di DEPAN kotak kardus.)", answer: "in front of" },
+            { sentence: "A colorful painting is hanging ______ the wardrobe wardrobe.", translation: "(Sebuah lukisan berwarna-warni tergantung melangkahi/di ATAS lemari pakaian.)", answer: "over" },
+            { sentence: "The yellow tennis ball is hidden ______ the rubbish bin.", translation: "(Bola tenis kuning tersembunyi di BELAKANG tempat sampah.)", answer: "behind" },
+            { sentence: "The sharp pencil holder sits ______ the corner of the desk.", translation: "(Wadah pensil tajam berada di SUDUT meja tulis.)", answer: "at" }
+        ];
+
+        const level2Questions = [
+            { sentence: "The sleeping cat is curled up ______ the cozy rug.", translation: "(Kucing yang tidur melingkar di ATAS karpet yang nyaman.)", options: ["on", "under", "between", "behind"], answer: "on" },
+            { sentence: "Your dustbin is kept ______ the study desk.", translation: "(Tempat sampahmu diletakkan di BAWAH meja belajar.)", options: ["under", "above", "across from", "between"], answer: "under" },
+            { sentence: "A brilliant chandelier hangs ______ the central room.", translation: "(Lampu gantung kristal yang berkilau tergantung di ATAS ruangan tengah.)", options: ["above", "in", "at", "among"], answer: "above" },
+            { sentence: "Please put the broom ______ the tall wardrobe.", translation: "(Tolong taruh sapunya di BELAKANG lemari pakaian yang tinggi.)", options: ["behind", "below", "over", "between"], answer: "behind" },
+            { sentence: "The study desk is placed ______ the cozy bed.", translation: "(Meja belajar ditempatkan di SEBELAH tempat tidur yang nyaman.)", options: ["next to", "among", "above", "in front of"], answer: "next to" },
+            { sentence: "The library is directly ______ the main corridor.", translation: "(Perpustakaan berada tepat di SEBERANG koridor utama.)", options: ["across from", "under", "on", "at"], answer: "across from" },
+            { sentence: "The cute green bag is hanging ______ the door handle.", translation: "(Tas hijau yang lucu tergantung di DEKAT gagang pintu.)", options: ["near", "above", "below", "between"], answer: "near" },
+            { sentence: "The teacher stands ______ the group of students.", translation: "(Guru berdiri di ANTARA sekelompok murid.)", options: ["among", "between", "on", "under"], answer: "among" },
+            { sentence: "The key rolled ______ two small boots.", translation: "(Kunci itu menggelinding di ANTARA dua sepatu boot kecil.)", options: ["between", "among", "at", "behind"], answer: "between" },
+            { sentence: "I sat down ______ the screen to play the adventure game.", translation: "(Saya duduk di DEPAN layar untuk bermain game petualangan.)", options: ["in front of", "under", "above", "next to"], answer: "in front of" }
+        ];
+
+        const level3Questions = [
+            { sentence: "The small birds fly ______ the old house roof.", translation: "(Burung-burung kecil terbang melayang di ATAS atap rumah tua.)", answer: "over", pool: ["over", "in", "below", "at"] },
+            { sentence: "There is a wooden bucket ______ the kitchen tap.", translation: "(Ada ember kayu di BAWAH keran dapur.)", answer: "below", pool: ["below", "above", "on", "behind"] },
+            { sentence: "Let's meet ______ the main gates this morning.", translation: "(Mari kita bertemu di PINTU GERBANG UTAMA pagi ini.)", answer: "at", pool: ["at", "in", "between", "over"] },
+            { sentence: "Your golden treasure is kept ______ the wooden drawer.", translation: "(Harta karun emasmu disimpan di DALAM laci kayu.)", answer: "in", pool: ["in", "on", "under", "across from"] },
+            { sentence: "The cozy armchair is situated ______ the tall lamp.", translation: "(Kursi lengan yang nyaman terletak di SEBELAH lampu tinggi.)", answer: "next to", pool: ["next to", "among", "above", "between"] },
+            { sentence: "A single bright star shone ______ the mountain peaks.", translation: "(Satu bintang terang bersinar jauh di ATAS puncak gunung.)", answer: "above", pool: ["above", "under", "behind", "in front of"] },
+            { sentence: "A heavy suitcase was wedged ______ two wardrobes.", translation: "(Koper berat itu terselip di ANTARA dua lemari pakaian.)", answer: "between", pool: ["between", "among", "at", "on"] },
+            { sentence: "The clean car is parked ______ the tall glass office.", translation: "(Mobil bersih diparkir di DEPAN kantor kaca yang tinggi.)", answer: "in front of", pool: ["in front of", "under", "over", "near"] },
+            { sentence: "The children are playing happily ______ the public park.", translation: "(Anak-anak bermain gembira di TAMAN UMUM.)", answer: "at", pool: ["at", "above", "below", "between"] },
+            { sentence: "The silver moon is hiding ______ the thick dark clouds.", translation: "(Bulan perak sedang bersembunyi di BALIK awan hitam tebal.)", answer: "behind", pool: ["behind", "next to", "among", "across from"] }
+        ];
+    </script>
+
+    <!-- CORE FLOW MECHANICS -->
+    <script>
+        function hideAllScreens() {
+            document.getElementById('screen-welcome').classList.add('hidden');
+            document.getElementById('screen-level1').classList.add('hidden');
+            document.getElementById('screen-level2').classList.add('hidden');
+            document.getElementById('screen-level3').classList.add('hidden');
+            document.getElementById('screen-transition').classList.add('hidden');
+            document.getElementById('screen-certificate').classList.add('hidden');
+        }
+
+        function startGame() {
+            initAudio();
+            gameState.currentLevel = 1;
+            gameState.score = 0;
+            gameState.level1QuestionIndex = 0;
+
+            document.getElementById('level-indicator').innerText = "1 / 3";
+            document.getElementById('score-display').innerText = gameState.score;
+            document.getElementById('timer-box').classList.add('hidden'); // No timer for Level 1
+
+            hideAllScreens();
+            document.getElementById('screen-level1').classList.remove('hidden');
+
+            loadLevel1Question();
+        }
+
+        function startTimer(duration) {
+            gameState.timeLeft = duration;
+            document.getElementById('timer-box').classList.remove('hidden');
+            document.getElementById('timer-display').innerText = gameState.timeLeft + "s";
+            
+            clearInterval(gameState.timerInterval);
+            gameState.timerInterval = setInterval(() => {
+                gameState.timeLeft--;
+                document.getElementById('timer-display').innerText = gameState.timeLeft + "s";
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timerInterval);
+                    gameOver();
+                }
+            }, 1000);
+        }
+
+        function gameOver() {
+            playSound('wrong');
+            showTransitionScreen(
+                "Waktu Habis! ⏰",
+                "Oh tidak! Waktu bermain kamu telah berakhir. Ayo coba lagi!",
+                "Ulangi Level Ini 🔁",
+                gameState.currentLevel
+            );
+        }
+
+        function showTransitionScreen(title, desc, buttonText, levelTarget) {
+            playSound('complete');
+            hideAllScreens();
+            document.getElementById('screen-transition').classList.remove('hidden');
+            document.getElementById('transition-title').innerText = title;
+            document.getElementById('transition-desc').innerText = desc;
+            document.getElementById('transition-btn').innerText = buttonText;
+            document.getElementById('transition-btn').onclick = () => {
+                initAudio();
+                if (levelTarget === 1) startGame();
+                else if (levelTarget === 2) startLevel2();
+                else if (levelTarget === 3) startLevel3();
+                else if (levelTarget === 'cert') startCertificateScreen();
+            };
+        }
+    </script>
+
+    <!-- LEVEL 1 MECHANICS (STATIC BRIGHT MULTIPLE CHOICE WITH ALL 14 WORDS) -->
+    <script>
+        function loadLevel1Question() {
+            const question = level1Questions[gameState.level1QuestionIndex];
+            document.getElementById('l1-question-num').innerText = `${gameState.level1QuestionIndex + 1} / 10`;
+            document.getElementById('l1-sentence').innerText = question.sentence;
+            document.getElementById('l1-translation').innerText = `Arti: ${question.translation}`;
+
+            const optionsContainer = document.getElementById('l1-options-container');
+            optionsContainer.innerHTML = '';
+
+            // Generate ALL 14 options statically in transparent/translucent layout
+            all14Prepositions.forEach(opt => {
+                const btn = document.createElement('button');
+                // Transparent, glass-like styling that is clearly readable against a bright background
+                btn.className = "py-2.5 px-3 bg-white/60 hover:bg-indigo-600 hover:text-white border-2 border-indigo-400/40 hover:border-indigo-600 rounded-xl text-xs md:text-sm font-bold text-slate-800 transition transform hover:-translate-y-0.5 active:scale-95 font-sans shadow-sm backdrop-blur-sm flex items-center justify-center gap-1";
+                btn.innerHTML = `<span>✏️</span> <span>${opt.toUpperCase()}</span>`;
+                btn.onclick = () => {
+                    handleLevel1Selection(btn, opt === question.answer);
+                };
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleLevel1Selection(btnElement, isCorrect) {
+            const buttons = document.getElementById('l1-options-container').querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            if (isCorrect) {
+                playSound('success');
+                // Turn green
+                btnElement.className = "py-2.5 px-3 bg-gradient-to-r from-emerald-500 to-teal-600 border-2 border-emerald-400 rounded-xl text-xs md:text-sm font-extrabold text-white transition transform duration-200 scale-105 font-sans shadow-lg flex items-center justify-center gap-1";
+                
+                gameState.score += 10;
+                document.getElementById('score-display').innerText = gameState.score;
+                gameState.level1QuestionIndex++;
+
+                setTimeout(() => {
+                    if (gameState.level1QuestionIndex >= 10) {
+                        showTransitionScreen(
+                            "Selamat! Level 1 Berhasil!",
+                            "Anda menguasai pengenalan preposisi dasar dengan sangat baik! Mari bersiap untuk tantangan Level 2.",
+                            "Mulai Level 2 👉",
+                            2
+                        );
+                    } else {
+                        loadLevel1Question();
+                    }
+                }, 1000);
+            } else {
+                playSound('wrong');
+                // Turn red / bouncy
+                btnElement.className = "py-2.5 px-3 bg-gradient-to-r from-rose-600 to-red-700 border-2 border-rose-500 rounded-xl text-xs md:text-sm font-extrabold text-white transition transform duration-200 animate-bounce font-sans shadow-lg flex items-center justify-center gap-1";
+                setTimeout(() => {
+                    buttons.forEach(b => {
+                        b.disabled = false;
+                        if(b !== btnElement) {
+                            b.className = "py-2.5 px-3 bg-white/60 hover:bg-indigo-600 hover:text-white border-2 border-indigo-400/40 hover:border-indigo-600 rounded-xl text-xs md:text-sm font-bold text-slate-800 transition transform hover:-translate-y-0.5 active:scale-95 font-sans shadow-sm backdrop-blur-sm flex items-center justify-center gap-1";
+                        }
+                    });
+                }, 1000);
+            }
+        }
+    </script>
+
+    <!-- LEVEL 2 MECHANICS (FALLING WORDS ON ROOM BG) -->
+    <script>
+        let fallingInterval;
+        let l2ActiveElements = [];
+
+        function startLevel2() {
+            gameState.currentLevel = 2;
+            gameState.level2QuestionIndex = 0;
+            document.getElementById('level-indicator').innerText = "2 / 3";
+            
+            // Sembunyikan timer untuk menjaga kemudahan Level 2
+            document.getElementById('timer-box').classList.add('hidden');
+
+            hideAllScreens();
+            document.getElementById('screen-level2').classList.remove('hidden');
+
+            loadLevel2Question();
+        }
+
+        function loadLevel2Question() {
+            clearFallingElements();
+
+            const question = level2Questions[gameState.level2QuestionIndex];
+            document.getElementById('l2-question-num').innerText = `${gameState.level2QuestionIndex + 1} / 10`;
+            document.getElementById('l2-sentence').innerText = question.sentence;
+            document.getElementById('l2-translation').innerText = `Arti: ${question.translation}`;
+
+            spawnFallingOptions(question);
+        }
+
+        function spawnFallingOptions(question) {
+            const field = document.getElementById('l2-falling-field');
+            const options = [...question.options];
+            
+            // Randomize position horizontally
+            options.sort(() => Math.random() - 0.5);
+
+            const fieldWidth = field.clientWidth;
+            l2ActiveElements = [];
+
+            options.forEach((opt, idx) => {
+                const el = document.createElement('button');
+                el.className = "absolute px-4 py-2 bg-gradient-to-b from-indigo-500 to-indigo-700 hover:from-indigo-400 hover:to-indigo-600 text-white font-bold rounded-full shadow-lg border border-indigo-300 transition-transform active:scale-95 text-xs md:text-sm whitespace-nowrap z-10 cursor-pointer font-sans";
+                el.innerText = opt.toUpperCase();
+                
+                const sectionWidth = fieldWidth / options.length;
+                const leftPos = (idx * sectionWidth) + (Math.random() * (sectionWidth - 90));
+                
+                el.style.left = `${Math.max(12, Math.min(leftPos, fieldWidth - 110))}px`;
+                el.style.top = `-50px`;
+
+                field.appendChild(el);
+
+                let positionY = -50;
+                const speed = 0.4 + (Math.random() * 0.3); // Slow speed
+
+                l2ActiveElements.push({
+                    element: el,
+                    y: positionY,
+                    speed: speed,
+                    value: opt,
+                    correct: opt === question.answer
+                });
+
+                el.onclick = () => {
+                    handleLevel2Selection(el, opt === question.answer);
+                };
+            });
+
+            clearInterval(fallingInterval);
+            fallingInterval = setInterval(updateFallingPhysics, 20);
+        }
+
+        function updateFallingPhysics() {
+            const fieldHeight = document.getElementById('l2-falling-field').clientHeight;
+            
+            l2ActiveElements.forEach((item) => {
+                item.y += item.speed;
+                item.element.style.top = `${item.y}px`;
+
+                if (item.y > fieldHeight - 45) {
+                    item.y = -50; // Reset to top when it hits the bottom
+                }
+            });
+        }
+
+        function handleLevel2Selection(selectedElement, isCorrect) {
+            if (isCorrect) {
+                playSound('success');
+                clearInterval(fallingInterval);
+
+                selectedElement.className = "absolute px-4 py-2 bg-gradient-to-b from-emerald-400 to-emerald-600 text-white font-bold rounded-full shadow-lg border border-emerald-300 text-xs md:text-sm z-30 scale-110 duration-200 font-sans";
+                
+                gameState.score += 10;
+                document.getElementById('score-display').innerText = gameState.score;
+                gameState.level2QuestionIndex++;
+
+                setTimeout(() => {
+                    if (gameState.level2QuestionIndex >= 10) {
+                        showTransitionScreen(
+                            "Tantangan Level 2 Takluk! 🚀",
+                            "Hebat! Skor Anda sekarang: " + gameState.score + ". Persiaplah untuk membidik laser pada parade paralel di Level 3!",
+                            "Mulai Level 3 ⚡",
+                            3
+                        );
+                    } else {
+                        loadLevel2Question();
+                    }
+                }, 1000);
+            } else {
+                playSound('wrong');
+                selectedElement.className = "absolute px-4 py-2 bg-gradient-to-b from-rose-500 to-rose-700 text-white font-bold rounded-full shadow-lg border border-rose-300 text-xs md:text-sm scale-90 duration-200 animate-bounce font-sans";
+            }
+        }
+
+        function clearFallingElements() {
+            clearInterval(fallingInterval);
+            l2ActiveElements.forEach(item => item.element.remove());
+            l2ActiveElements = [];
+        }
+    </script>
+
+    <!-- LEVEL 3 MECHANICS (PARALLEL HORIZONTAL FLOW FROM LEFT TO RIGHT) -->
+    <script>
+        let l3LoopInterval;
+        let l3Bubbles = [];
+        let bubblePositionX = -150; // Start off-screen left
+        const horizontalSpeed = 1.3; // Speed of horizontal scrolling
+
+        function startLevel3() {
+            gameState.currentLevel = 3;
+            gameState.level3QuestionIndex = 0;
+            document.getElementById('level-indicator').innerText = "3 / 3";
+
+            hideAllScreens();
+            document.getElementById('screen-level3').classList.remove('hidden');
+
+            const field = document.getElementById('l3-shooting-field');
+            field.style.cursor = "crosshair";
+            
+            // Set global click/touch handler inside the field
+            field.onclick = null;
+            field.onclick = (e) => {
+                handleShootingInteraction(e, field);
+            };
+
+            loadLevel3Question();
+            startTimer(100); // 100 seconds limit as requested
+        }
+
+        function loadLevel3Question() {
+            clearLevel3Bubbles();
+            bubblePositionX = -150; // Reset horizontal coordinate to the left
+
+            const question = level3Questions[gameState.level3QuestionIndex];
+            document.getElementById('l3-question-num').innerText = `${gameState.level3QuestionIndex + 1} / 10`;
+            document.getElementById('l3-sentence').innerText = question.sentence;
+            document.getElementById('l3-translation').innerText = `Arti: ${question.translation}`;
+
+            spawnLevel3ParallelParade(question);
+        }
+
+        function spawnLevel3ParallelParade(question) {
+            const field = document.getElementById('l3-shooting-field');
+            l3Bubbles = [];
+
+            // Distribute pool
+            const pool = [...question.pool];
+            if (!pool.includes(question.answer)) {
+                pool[0] = question.answer;
+            }
+            pool.sort(() => Math.random() - 0.5);
+
+            const fieldHeight = field.clientHeight;
+            // Split field height into 4 distinct vertical lanes/tracks
+            const trackHeight = (fieldHeight - 60) / 4; 
+
+            pool.forEach((word, idx) => {
+                const b = document.createElement('div');
+                // Dynamic styling: high visibility bubble
+                b.className = "absolute px-4 py-2 rounded-full bg-slate-900/90 border-2 border-cyan-400 text-cyan-300 font-extrabold shadow-[0_0_12px_rgba(34,211,238,0.4)] text-xs md:text-sm select-none pointer-events-auto transition-transform cursor-crosshair flex items-center space-x-1 font-sans z-20";
+                b.innerHTML = `<span>💬</span> <span>${word.toUpperCase()}</span>`;
+                
+                // Align them in rows vertically (stacked sejajar), moving together on X axis
+                const posY = 30 + (idx * trackHeight);
+                b.style.left = `${bubblePositionX}px`;
+                b.style.top = `${posY}px`;
+
+                field.appendChild(b);
+
+                l3Bubbles.push({
+                    element: b,
+                    y: posY,
+                    value: word,
+                    correct: word === question.answer
+                });
+
+                // Immediate shooter callback on click/touch on bubble
+                b.ontouchstart = b.onclick = (e) => {
+                    e.stopPropagation();
+                    const rect = b.getBoundingClientRect();
+                    const fieldRect = field.getBoundingClientRect();
+                    
+                    const absX = rect.left - fieldRect.left + (rect.width / 2);
+                    const absY = rect.top - fieldRect.top + (rect.height / 2);
+                    
+                    aimAndShootLaser(b, absX, absY, word === question.answer);
+                };
+            });
+
+            clearInterval(l3LoopInterval);
+            l3LoopInterval = setInterval(updateLevel3Physics, 20);
+        }
+
+        function updateLevel3Physics() {
+            const field = document.getElementById('l3-shooting-field');
+            const fieldWidth = field.clientWidth;
+
+            // Increment horizontal movement together (sejajar & bersama)
+            bubblePositionX += horizontalSpeed;
+
+            l3Bubbles.forEach((bubble) => {
+                bubble.element.style.left = `${bubblePositionX}px`;
+            });
+
+            // If the column gets too close to the gun, reset position to loop
+            if (bubblePositionX > fieldWidth - 210) {
+                bubblePositionX = -150;
+            }
+        }
+
+        function handleShootingInteraction(e, field) {
+            const rect = field.getBoundingClientRect();
+            const clickX = e.clientX - rect.left;
+            const clickY = e.clientY - rect.top;
+
+            // Find closest bubble
+            let targetHit = null;
+            l3Bubbles.forEach((bubble) => {
+                const bRect = bubble.element.getBoundingClientRect();
+                const bX = bRect.left - rect.left;
+                const bY = bRect.top - rect.top;
+                
+                if (clickX >= bX && clickX <= bX + bRect.width && clickY >= bY && clickY <= bY + bRect.height) {
+                    targetHit = bubble;
+                }
+            });
+
+            if (targetHit) {
+                aimAndShootLaser(targetHit.element, clickX, clickY, targetHit.correct);
+            } else {
+                // Empty warning laser shot
+                aimAndShootLaser(null, clickX, clickY, false);
+            }
+        }
+
+        function triggerExplosion(x, y) {
+            const container = document.getElementById('l3-explosions-layer');
+            
+            const exp = document.createElement('div');
+            exp.className = "absolute w-24 h-24 -ml-12 -mt-12 flex items-center justify-center pointer-events-none z-50";
+            exp.style.left = `${x}px`;
+            exp.style.top = `${y}px`;
+            
+            exp.innerHTML = `
+                <div class="explosion-ring absolute inset-0 rounded-full border-4 border-yellow-500 bg-orange-600/30 opacity-80"></div>
+                <div class="absolute text-3xl animate-ping opacity-90">💥</div>
+                <div class="absolute text-4xl transform scale-150 duration-300">🔥</div>
+            `;
+            
+            container.appendChild(exp);
+            
+            setTimeout(() => {
+                exp.remove();
+            }, 600);
+        }
+
+        function aimAndShootLaser(element, targetX, targetY, isCorrect) {
+            const field = document.getElementById('l3-shooting-field');
+            const rect = field.getBoundingClientRect();
+
+            // Gun is placed on the right
+            const gunX = rect.width - 50;
+            const gunY = rect.height / 2;
+
+            // Vector math to point the gun
+            const deltaX = targetX - gunX;
+            const deltaY = targetY - gunY;
+            const radians = Math.atan2(deltaY, deltaX);
+            const degrees = (radians * 180 / Math.PI);
+
+            const gunImg = document.getElementById('l3-gun-img');
+            if (gunImg) {
+                // Point gun directly towards the clicked coordinates
+                gunImg.style.transform = `scaleY(-1) rotate(${-degrees}deg)`;
+            }
+
+            // Draw crisp bright cyan laser lines
+            playSound('shoot');
+            const laser = document.createElement('div');
+            laser.className = "absolute bg-gradient-to-r from-cyan-400 to-indigo-500 shadow-[0_0_15px_rgba(34,211,238,1)] z-10 rounded-full";
+            laser.style.height = "6px";
+            laser.style.transformOrigin = "0 50%";
+            laser.style.left = `${gunX}px`;
+            laser.style.top = `${gunY}px`;
+            
+            const distance = Math.sqrt(deltaX*deltaX + deltaY*deltaY);
+            laser.style.width = `${distance}px`;
+            laser.style.transform = `rotate(${radians}rad)`;
+
+            field.appendChild(laser);
+
+            setTimeout(() => {
+                laser.remove();
+            }, 100);
+
+            if (element) {
+                if (isCorrect) {
+                    playSound('explode');
+                    clearInterval(l3LoopInterval);
+
+                    triggerExplosion(targetX, targetY);
+
+                    element.className = "absolute px-5 py-2.5 rounded-full bg-gradient-to-r from-yellow-400 to-orange-600 text-white font-black scale-125 z-20 border-2 border-yellow-300 drop-shadow-[0_0_20px_rgba(245,158,11,0.9)] font-sans";
+                    element.innerHTML = "🔥 MELEDAK!";
+
+                    gameState.score += 10;
+                    document.getElementById('score-display').innerText = gameState.score;
+                    gameState.level3QuestionIndex++;
+
+                    setTimeout(() => {
+                        if (gameState.level3QuestionIndex >= 10) {
+                            clearInterval(gameState.timerInterval);
+                            showTransitionScreen(
+                                "Misi Selesai Dengan Sempurna! 🎖️",
+                                "Luar biasa! Anda adalah master preposisi bahasa Inggris sejati. Skor akhirmu: " + gameState.score + ". Ambil sertifikatmu sekarang!",
+                                "Klaim Sertifikat 🎓",
+                                'cert'
+                            );
+                        } else {
+                            loadLevel3Question();
+                        }
+                    }, 1000);
+                } else {
+                    playSound('wrong');
+                    element.classList.add('animate-bounce', 'border-rose-500', 'text-rose-400');
+                    setTimeout(() => {
+                        element.classList.remove('animate-bounce', 'border-rose-500', 'text-rose-400');
+                    }, 400);
+                }
+            }
+        }
+
+        function clearLevel3Bubbles() {
+            clearInterval(l3LoopInterval);
+            l3Bubbles.forEach(item => item.element.remove());
+            l3Bubbles = [];
+        }
+    </script>
+
+    <!-- CERTIFICATE EXPORT INTEGRATION -->
+    <script>
+        function startCertificateScreen() {
+            gameState.currentLevel = 4;
+            document.getElementById('level-indicator').innerText = "Lulus";
+            document.getElementById('timer-box').classList.add('hidden');
+
+            hideAllScreens();
+            document.getElementById('screen-certificate').classList.remove('hidden');
+        }
+
+        // Action for Laptop/PC: Clean Window Print layout to PDF
+        function generateCertificate() {
+            const nameInput = document.getElementById('cert-name-input').value.trim();
+            if (nameInput === "") {
+                document.getElementById('cert-name-input').focus();
+                document.getElementById('cert-name-input').placeholder = "⚠️ HARAP MASUKKAN NAMA LENGKAP!";
+                return;
+            }
+
+            playSound('complete');
+            
+            document.getElementById('cert-holder-name').innerText = nameInput;
+            
+            const today = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('cert-date').innerText = today.toLocaleDateString('id-ID', options);
+
+            document.getElementById('cert-preview-card').classList.remove('hidden');
+            document.getElementById('cert-preview-card').scrollIntoView({ behavior: 'smooth' });
+
+            // Trigger elegant desktop print system
+            setTimeout(() => {
+                window.print();
+            }, 300);
+        }
+
+        // Action for HP/Tablet/IFP: Pure canvas image generator & direct file download
+        function saveCertAsImage() {
+            const nameInput = document.getElementById('cert-name-input').value.trim();
+            if (nameInput === "") {
+                document.getElementById('cert-name-input').focus();
+                document.getElementById('cert-name-input').placeholder = "⚠️ HARAP MASUKKAN NAMA LENGKAP!";
+                return;
+            }
+
+            // Draw full high-resolution certificate on canvas for direct mobile downloads
+            const canvas = document.getElementById('cert-canvas');
+            const ctx = canvas.getContext('2d');
+
+            // Draw clean gold-white theme background
+            const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(1, '#fffbf0');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Double borders
+            ctx.strokeStyle = '#d97706'; // amber-600
+            ctx.lineWidth = 14;
+            ctx.strokeRect(12, 12, canvas.width - 24, canvas.height - 24);
+
+            ctx.strokeStyle = '#fbbf24'; // amber-400
+            ctx.lineWidth = 4;
+            ctx.setLineDash([12, 12]);
+            ctx.strokeRect(26, 26, canvas.width - 52, canvas.height - 52);
+            ctx.setLineDash([]); // Reset line dash
+
+            // Draw header title
+            ctx.fillStyle = '#b45309';
+            ctx.font = 'bold 22px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('SERTIFIKAT KELULUSAN', canvas.width / 2, 90);
+
+            ctx.fillStyle = '#1e293b';
+            ctx.font = '900 34px "Inter", sans-serif';
+            ctx.fillText('PREPOSITION QUEST ADVENTURE', canvas.width / 2, 140);
+
+            // Draw body text
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'italic 16px "Inter", sans-serif';
+            ctx.fillText('Dengan ini menyatakan bahwa siswa berprestasi:', canvas.width / 2, 220);
+
+            // Name of student
+            ctx.fillStyle = '#4338ca';
+            ctx.font = 'bold 36px "Inter", sans-serif';
+            ctx.fillText(nameInput.toUpperCase(), canvas.width / 2, 285);
+
+            // Breakline
+            ctx.strokeStyle = '#c7d2fe';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2 - 220, 310);
+            ctx.lineTo(canvas.width / 2 + 220, 310);
+            ctx.stroke();
+
+            // Achievement statement
+            ctx.fillStyle = '#334155';
+            ctx.font = '16px "Inter", sans-serif';
+            ctx.fillText('Telah berhasil menyelesaikan seluruh tantangan interaktif preposisi bahasa Inggris', canvas.width / 2, 360);
+            ctx.fillText('(Level 1, Level 2, dan Level 3) dengan pencapaian skor luar biasa!', canvas.width / 2, 390);
+
+            // Signatures & date
+            const today = new Date();
+            const dateStr = today.toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px "Inter", sans-serif';
+            ctx.fillText('Tanggal Kelulusan', 170, 460);
+            ctx.fillStyle = '#334155';
+            ctx.font = 'bold 15px "Inter", sans-serif';
+            ctx.fillText(dateStr, 170, 490);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '12px "Inter", sans-serif';
+            ctx.fillText('Disetujui Oleh', canvas.width - 170, 460);
+            ctx.fillStyle = '#334155';
+            ctx.font = 'bold 15px monospace';
+            ctx.fillText('Preposition Quest AI', canvas.width - 170, 490);
+
+            // Gold Badge Emblem
+            ctx.fillStyle = 'rgba(245, 158, 11, 0.15)';
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, 475, 40, 0, 2 * Math.PI);
+            ctx.fill();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            
+            ctx.fillStyle = '#b45309';
+            ctx.font = '30px "Inter", sans-serif';
+            ctx.fillText('🎖️', canvas.width / 2, 487);
+
+            // Download trigger compatible across all mobile devices
+            try {
+                const url = canvas.toDataURL('image/png');
+                const link = document.createElement('a');
+                link.download = `Sertifikat_Preposition_Quest_${nameInput.replace(/\s+/g, '_')}.png`;
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } catch (err) {
+                console.error("Gagal mengekspor berkas gambar:", err);
+            }
+        }
+    </script>
+</body>
+</html>
